@@ -171,7 +171,7 @@ function render(){
 <div class="screen ${screen==='ats'?'active':''}" data-panel="ats">${textarea('Deskripsi lowongan kerja','jobDescription',r.jobDescription,9)}<button class="btn primary" id="analyzeBtn" type="button">Analisis kecocokan</button>${analysis?renderAnalysis(analysis):'<div class="notice">Hasil analisis akan muncul di sini. Masukkan deskripsi lowongan yang cukup lengkap.</div>'}</div>
 <div class="screen ${screen==='surat'?'active':''}" data-panel="surat"><div class="formgrid">${field('Nama perusahaan','coverLetter.perusahaan',r.coverLetter.perusahaan)}${field('Posisi yang dilamar','coverLetter.posisi',r.coverLetter.posisi)}${field('Nama perekrut (opsional)','coverLetter.perekrut',r.coverLetter.perekrut)}<label class="field" for="f_coverLetter_tipe">Tipe pekerjaan<select id="f_coverLetter_tipe" name="coverLetter.tipe" data-bind="coverLetter.tipe"><option ${r.coverLetter.tipe==='Full-time'?'selected':''}>Full-time</option><option ${r.coverLetter.tipe==='Kontrak'?'selected':''}>Kontrak</option><option ${r.coverLetter.tipe==='Magang'?'selected':''}>Magang</option><option ${r.coverLetter.tipe==='Freelance'?'selected':''}>Freelance</option></select></label></div><button class="btn primary" id="generateLetter" type="button">Buat surat lamaran</button>${textarea('Hasil surat (bisa diedit)','coverLetter.text',r.coverLetter.text,12)}</div>
 </div></section>
-<section class="preview"><div class="toolbar"><strong>Preview dokumen</strong><select id="previewMode" class="input" style="width:auto" aria-label="Mode preview"><option value="cv" ${previewMode==='cv'?'selected':''}>CV</option><option value="letter" ${previewMode==='letter'?'selected':''}>Surat</option></select><span class="spacer"></span><select id="templateSelect" class="input" style="width:auto" aria-label="Template CV"><option value="modern" ${r.template==='modern'?'selected':''}>Modern</option><option value="minimal" ${r.template==='minimal'?'selected':''}>Minimalis</option><option value="executive" ${r.template==='executive'?'selected':''}>Eksekutif</option></select><button class="btn" id="exportDocx">Export DOCX</button><button class="btn primary" id="exportPdf">Export PDF</button></div><div class="paper-wrap"><article class="paper ${r.template}" id="paper">${previewMode==='cv'?buildPaper(r):buildLetterPaper(r)}</article></div></section></div><div class="modal" id="modal"><div class="dialog" id="dialog"></div></div><div class="toast" id="toast"></div>`;
+<section class="preview"><div class="toolbar"><strong>Preview dokumen</strong><select id="previewMode" class="input" style="width:auto" aria-label="Mode preview"><option value="cv" ${previewMode==='cv'?'selected':''}>CV</option><option value="letter" ${previewMode==='letter'?'selected':''}>Surat</option></select><span class="spacer"></span><select id="templateSelect" class="input" style="width:auto" aria-label="Template CV"><option value="harvard" ${r.template==='harvard'?'selected':''}>Harvard Classic (ATS)</option><option value="modern" ${r.template==='modern'?'selected':''}>Modern</option><option value="minimal" ${r.template==='minimal'?'selected':''}>Minimalis</option><option value="executive" ${r.template==='executive'?'selected':''}>Eksekutif</option></select><button class="btn" id="exportDocx">Export DOCX</button><button class="btn primary" id="exportPdf">Export PDF</button></div><div class="paper-wrap"><article class="paper ${r.template}" id="paper">${previewMode==='cv'?buildPaper(r):buildLetterPaper(r)}</article></div></section></div><div class="modal" id="modal"><div class="dialog" id="dialog"></div></div><div class="toast" id="toast"></div>`;
   bind();
 }
 
@@ -202,7 +202,7 @@ function bindLanding(){
 
 function entryExperience(x,i){
   const p=`exp_${x.id}`;
-  return `<div class="entry" data-entry="experience" data-id="${esc(x.id)}"><div class="entry-head"><span>Pengalaman ${i+1}</span><button class="btn danger" type="button" data-delete-entry>Hapus</button></div><div class="formgrid">${field('Posisi','posisi',x.posisi,'text',false,p)}${field('Perusahaan','perusahaan',x.perusahaan,'text',false,p)}${field('Lokasi','lokasi',x.lokasi,'text',false,p)}${field('Mulai','mulai',x.mulai,'text',false,p)}${field('Selesai','selesai',x.selesai,'text',false,p)}${textarea('Pencapaian (satu poin per baris)','deskripsi',x.deskripsi,4,p)}</div></div>`;
+  return `<div class="entry" data-entry="experience" data-id="${esc(x.id)}"><div class="entry-head"><span>Pengalaman ${i+1}</span><div class="row" style="gap:6px"><button class="btn" type="button" data-bullet-helper="${esc(x.id)}">💡 Inspirasi Kalimat</button><button class="btn danger" type="button" data-delete-entry>Hapus</button></div></div><div class="formgrid">${field('Posisi','posisi',x.posisi,'text',false,p)}${field('Perusahaan','perusahaan',x.perusahaan,'text',false,p)}${field('Lokasi','lokasi',x.lokasi,'text',false,p)}${field('Mulai','mulai',x.mulai,'text',false,p)}${field('Selesai','selesai',x.selesai,'text',false,p)}${textarea('Pencapaian (satu poin per baris)','deskripsi',x.deskripsi,4,p)}</div></div>`;
 }
 
 function entryEducation(x,i){
@@ -263,7 +263,49 @@ async function importBackup(file){
 }
 
 function renderAnalysis(a){
-  return `<div class="result"><div class="score">${a.score}/100</div><b>Estimasi kecocokan</b><div class="muted small">Kata kunci ${a.keywordScore}% · Struktur ${a.formatScore}%</div><p>${a.disclaimer}</p><h4>Kata kunci ditemukan (${a.matched.length})</h4><div class="chips">${a.matched.map(x=>`<span class="chip">${esc(x)}</span>`).join('')||'Belum ada'}</div><h4>Kata kunci belum ditemukan (${a.missing.length})</h4><div class="chips">${a.missing.map(x=>`<span class="chip">${esc(x)}</span>`).join('')||'Tidak ada'}</div><h4>Checklist</h4>${a.checks.map(x=>`<p>${x[1]?'✓':'○'} ${esc(x[0])}${x[1]?'':` — <span class="muted">${esc(x[2])}</span>`}</p>`).join('')}</div>`;
+  return `<div class="result"><div class="score">${a.score}/100</div><b>Estimasi kecocokan</b><div class="muted small">Kata kunci ${a.keywordScore}% · Struktur ${a.formatScore}% · Dampak & Aksi ${a.impactScore??0}%</div><p>${a.disclaimer}</p><h4>Kata kunci ditemukan (${a.matched.length})</h4><div class="chips">${a.matched.map(x=>`<span class="chip">${esc(x)}</span>`).join('')||'Belum ada'}</div><h4>Kata kunci belum ditemukan (${a.missing.length})</h4><div class="chips">${a.missing.map(x=>`<span class="chip">${esc(x)}</span>`).join('')||'Tidak ada'}</div><h4>Checklist</h4>${a.checks.map(x=>`<p>${x[1]?'✓':'○'} ${esc(x[0])}${x[1]?'':` — <span class="muted">${esc(x[2])}</span>`}</p>`).join('')}</div>`;
+}
+
+const BULLET_LIBRARY={
+  'Admin & Operasional':[
+    'Mengelola 150+ dokumen administrasi dan arsip digital mingguan dengan tingkat akurasi 99,5%.',
+    'Mengoptimalkan jadwal operasional tim sehingga memangkas waktu tunggu proses hingga 20%.',
+    'Menyusun laporan evaluasi bulanan dan berkoordinasi dengan 4 departemen terkait.'
+  ],
+  'IT & Software':[
+    'Mengembangkan fitur antarmuka responsif yang meningkatkan kecepatan muat halaman sebesar 35%.',
+    'Membangun dan memelihara API backend dengan cakupan unit test 90%+ untuk mencegah regresi.',
+    'Mengidentifikasi dan menyelesaikan 25+ bug produksi kritis dalam waktu kurang dari 24 jam.'
+  ],
+  'Marketing & Sales':[
+    'Merancang kampanye media sosial yang meningkatkan engagement sebesar 45% dalam 3 bulan.',
+    'Mengelola pipeline 50+ prospek B2B per bulan dan mencapai 115% dari target penjualan kuartalan.',
+    'Menganalisis performa iklan digital untuk menekan biaya akuisisi pelanggan (CAC) sebesar 18%.'
+  ],
+  'Finance & Akuntansi':[
+    'Memproses rekonsiliasi transaksi harian senilai Rp 500jt+ dengan nol selisih audit.',
+    'Menyusun laporan laba rugi bulanan tepat waktu H+3 sebelum tenggat manajemen.',
+    'Mengaudit pengeluaran operasional dan merekomendasikan efisiensi anggaran sebesar 12%.'
+  ]
+};
+
+function showBulletHelper(expId){
+  const m=$('#modal');
+  m.classList.add('show');
+  const cats=Object.entries(BULLET_LIBRARY).map(([cat,items])=>`<div style="margin-bottom:14px"><b>${esc(cat)}</b>${items.map(t=>`<div class="entry" style="padding:10px;margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="small">${esc(t)}</span><button class="btn primary" type="button" data-pick-bullet="${esc(t)}">+ Pakai</button></div>`).join('')}</div>`).join('');
+  $('#dialog').innerHTML=`<h2>💡 Inspirasi Kalimat Pencapaian (XYZ)</h2><p class="muted small">Klik "+ Pakai" untuk menyisipkan kalimat berstandar HR ke pengalaman kerja Anda, lalu sesuaikan angkanya.</p><div style="max-height:55vh;overflow-y:auto;margin:12px 0">${cats}</div><div class="row"><button class="btn" id="closeModal" type="button">Tutup</button></div>`;
+  $('#closeModal').onclick=()=>m.classList.remove('show');
+  $$('[data-pick-bullet]').forEach(btn=>btn.onclick=()=>{
+    const r=store.active;
+    const item=r.experiences.find(x=>x.id===expId);
+    if(item){
+      item.deskripsi=item.deskripsi?`${item.deskripsi.trim()}\n${btn.dataset.pickBullet}`:btn.dataset.pickBullet;
+      m.classList.remove('show');
+      render();
+      persist(false);
+      toast('Kalimat berhasil ditambahkan!');
+    }
+  });
 }
 
 function bind(){
@@ -314,6 +356,7 @@ function bind(){
   $('#adminLicenses').onclick=()=>showAdminLicenses();
   $('#exportBackup').onclick=()=>downloadBackup();
   $('#importBackup').onchange=e=>importBackup(e.target.files[0]);
+  $$('[data-bullet-helper]').forEach(b=>b.onclick=()=>showBulletHelper(b.dataset.bulletHelper));
 
   $$('[data-bind]').forEach(el=>{
     el.oninput=()=>{
