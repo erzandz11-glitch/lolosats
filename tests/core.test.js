@@ -82,7 +82,7 @@ test('analyzeResume menghasilkan skor terbatas dan disclaimer', () => {
   assert.ok(result.score >= 0 && result.score <= 100);
   assert.ok(result.matched.includes('javascript'));
   assert.ok(result.disclaimer.includes('bukan prediksi'));
-  assert.equal(result.checks.length, 7);
+  assert.equal(result.checks.length, 9);
 });
 
 test('analyzeResume menolak deskripsi lowongan terlalu pendek', () => {
