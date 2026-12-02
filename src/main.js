@@ -8,6 +8,8 @@ import {saveAs} from 'file-saver';
 
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
+const COMMERCIAL_MODE=false; // Ubah ke true untuk mengaktifkan kembali paket berbayar & lisensi
+const SHOW_TEMPLATE_NAMES=false; // Ubah ke true untuk menampilkan dropdown pilihan template
 let screen='profil',analysis=null,previewMode='cv',saveTimer=null,pendingSaveResolve=null,viewMode='app';
 const app=$('#app');
 
@@ -49,10 +51,10 @@ function render(){
   const headerHtml=`<header class="top">
     <div class="brand" id="brandLogo" role="button" tabindex="0">
       <div class="logo">LA</div>
-      <div>LolosATS <span class="brand-badge">Pro</span><div class="muted small" style="font-weight:400">CV ATS Builder & Career Studio</div></div>
+      <div>LolosATS <span class="brand-badge">${COMMERCIAL_MODE?'Pro':'Demo'}</span><div class="muted small" style="font-weight:400">CV ATS Builder & Career Studio</div></div>
     </div>
     <div class="top-nav">
-      <button class="nav-link-btn ${viewMode==='landing'?'active':''}" id="navLanding">🌟 Beranda & Promo</button>
+      <button class="nav-link-btn ${viewMode==='landing'?'active':''}" id="navLanding">${COMMERCIAL_MODE?'🌟 Beranda & Promo':'🌟 Beranda'}</button>
       <button class="nav-link-btn ${viewMode==='app'?'active':''}" id="navApp">🚀 Studio CV</button>
     </div>
     <div class="actions">
@@ -71,12 +73,12 @@ function render(){
         <div class="hero-cta">
           <button class="btn primary" id="heroStartBtn">✨ Mulai Susun CV — Gratis</button>
           <button class="btn" id="heroAtsBtn">🎯 Coba Analisis ATS</button>
-          <button class="btn" id="heroPricingBtn">💎 Lihat Paket Lisensi</button>
+          ${COMMERCIAL_MODE?'<button class="btn" id="heroPricingBtn">💎 Lihat Paket Lisensi</button>':''}
         </div>
         <div class="hero-stats">
           <div class="stat-item"><div class="stat-val">10.000+</div><div class="stat-lbl">CV Dibuat</div></div>
           <div class="stat-item"><div class="stat-val">98%</div><div class="stat-lbl">Lolos Screening HRD</div></div>
-          <div class="stat-item"><div class="stat-val">3 Template</div><div class="stat-lbl">Standar Industri</div></div>
+          <div class="stat-item"><div class="stat-val">100% ATS</div><div class="stat-lbl">Standar Industri</div></div>
           <div class="stat-item"><div class="stat-val">100% Valid</div><div class="stat-lbl">OpenXML & Vektor PDF</div></div>
         </div>
       </div>
@@ -103,7 +105,7 @@ function render(){
         </div>
       </div>
 
-      <div class="section-head" id="pricingSection">
+      ${COMMERCIAL_MODE?`<div class="section-head" id="pricingSection">
         <h2>Paket Lisensi Komersial</h2>
         <p>Investasi terjangkau untuk masa depan karir Anda. Tanpa langganan berulang tersembunyi.</p>
       </div>
@@ -131,7 +133,7 @@ function render(){
             <li><span class="check">✓</span> Semua Fitur Starter Jobseeker</li>
             <li><span class="check">✓</span> Masa Aktif 365 Hari Penuh</li>
             <li><span class="check">✓</span> Multi-dokumen CV Tanpa Batas</li>
-            <li><span class="check">✓</span> Semua Template (Modern, Minimal, Eksekutif)</li>
+            <li><span class="check">✓</span> Semua Template</li>
             <li><span class="check">✓</span> Prioritas Pembaruan Fitur</li>
           </ul>
           <button class="btn primary" data-buy-license="pro">Beli / Aktifkan Lisensi</button>
@@ -149,7 +151,7 @@ function render(){
           </ul>
           <button class="btn" data-buy-license="lifetime">Beli / Aktifkan Lisensi</button>
         </div>
-      </div>
+      </div>`:''}
 
       <footer class="landing-footer">
         <p><strong>LolosATS</strong> — CV Builder & Career Accelerator Platform Indonesia.</p>
@@ -162,7 +164,7 @@ function render(){
   }
 
   app.innerHTML=`${headerHtml}
-<div class="shell"><aside class="sidebar"><div class="side-title">Workspace</div><div class="nav">${[['profil','👤 Profil'],['pengalaman','💼 Pengalaman'],['pendidikan','🎓 Pendidikan'],['keahlian','⚡ Keahlian'],['ats','🎯 Analisis ATS'],['surat','✍️ Surat Lamaran']].map(([k,v])=>`<button data-screen="${k}" class="${screen===k?'active':''}">${v}</button>`).join('')}</div><div class="side-title" style="margin-top:18px">Dokumen CV</div><select id="resumeSelect" class="input" aria-label="Pilih dokumen CV">${store.resumes.map(x=>`<option value="${esc(x.id)}" ${x.id===r.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select><button class="btn primary" id="newResume" style="width:100%;margin-top:8px">+ CV Baru</button><button class="btn danger" id="deleteResume" style="width:100%;margin-top:7px">Hapus CV ini</button><button class="btn" id="activateLicense" style="width:100%;margin-top:7px">🔑 Aktifkan lisensi</button><button class="btn" id="adminLicenses" style="width:100%;margin-top:7px">⚙️ Admin lisensi</button><button class="btn" id="exportBackup" style="width:100%;margin-top:7px">💾 Backup JSON</button><label class="btn" style="display:block;text-align:center;margin-top:7px" for="importBackup">📂 Import JSON<input id="importBackup" type="file" accept="application/json,.json" hidden></label><div class="notice">Data tersimpan otomatis di perangkat. Login Supabase akan mengaktifkan sinkronisasi cloud setelah konfigurasi selesai.</div></aside>
+<div class="shell"><aside class="sidebar"><div class="side-title">Workspace</div><div class="nav">${[['profil','👤 Profil'],['pengalaman','💼 Pengalaman'],['pendidikan','🎓 Pendidikan'],['keahlian','⚡ Keahlian'],['ats','🎯 Analisis ATS'],['surat','✍️ Surat Lamaran']].map(([k,v])=>`<button data-screen="${k}" class="${screen===k?'active':''}">${v}</button>`).join('')}</div><div class="side-title" style="margin-top:18px">Dokumen CV</div><select id="resumeSelect" class="input" aria-label="Pilih dokumen CV">${store.resumes.map(x=>`<option value="${esc(x.id)}" ${x.id===r.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select><button class="btn primary" id="newResume" style="width:100%;margin-top:8px">+ CV Baru</button><button class="btn danger" id="deleteResume" style="width:100%;margin-top:7px">Hapus CV ini</button>${COMMERCIAL_MODE?'<button class="btn" id="activateLicense" style="width:100%;margin-top:7px">🔑 Aktifkan lisensi</button><button class="btn" id="adminLicenses" style="width:100%;margin-top:7px">⚙️ Admin lisensi</button>':''}<button class="btn" id="exportBackup" style="width:100%;margin-top:7px">💾 Backup JSON</button><label class="btn" style="display:block;text-align:center;margin-top:7px" for="importBackup">📂 Import JSON<input id="importBackup" type="file" accept="application/json,.json" hidden></label><div class="notice">Data tersimpan otomatis di perangkat. Login Supabase akan mengaktifkan sinkronisasi cloud setelah konfigurasi selesai.</div></aside>
 <section class="workspace"><div class="panel"><div class="row" style="justify-content:space-between"><div><h2>${({profil:'Data Diri',pengalaman:'Pengalaman',pendidikan:'Pendidikan',keahlian:'Keahlian & Sertifikasi',ats:'Analisis ATS',surat:'Surat Lamaran'})[screen]}</h2><p class="hint">${({profil:'Lengkapi informasi profesional yang ingin ditampilkan di CV.',pengalaman:'Masukkan pengalaman kerja, magang, proyek, atau organisasi.',pendidikan:'Tambahkan riwayat pendidikan dan pelatihan.',keahlian:'Cantumkan kemampuan yang benar-benar kamu kuasai.',ats:'Bandingkan isi CV dengan deskripsi lowongan secara transparan.',surat:'Buat surat lamaran berdasarkan data yang sudah kamu isi.'})[screen]}</p></div><input id="resumeTitle" class="input" style="max-width:180px" value="${esc(r.title)}" aria-label="Nama dokumen"></div>
 <div class="screen ${screen==='profil'?'active':''}" data-panel="profil"><div class="formgrid">${field('Nama lengkap','profile.nama',r.profile.nama)}${field('Posisi target','profile.jabatan',r.profile.jabatan)}${field('Email','profile.email',r.profile.email,'email')}${field('Nomor telepon','profile.telepon',r.profile.telepon)}${field('Domisili','profile.lokasi',r.profile.lokasi)}${field('LinkedIn','profile.linkedin',r.profile.linkedin)}${field('Website / portofolio','profile.website',r.profile.website)}${textarea('Ringkasan profil','profile.ringkasan',r.profile.ringkasan,4)}</div></div>
 <div class="screen ${screen==='pengalaman'?'active':''}" data-panel="pengalaman"><div id="experienceList">${r.experiences.map((x,i)=>entryExperience(x,i)).join('')}</div><button class="btn" id="addExperience">+ Tambah pengalaman</button></div>
@@ -171,7 +173,7 @@ function render(){
 <div class="screen ${screen==='ats'?'active':''}" data-panel="ats">${textarea('Deskripsi lowongan kerja','jobDescription',r.jobDescription,9)}<button class="btn primary" id="analyzeBtn" type="button">Analisis kecocokan</button>${analysis?renderAnalysis(analysis):'<div class="notice">Hasil analisis akan muncul di sini. Masukkan deskripsi lowongan yang cukup lengkap.</div>'}</div>
 <div class="screen ${screen==='surat'?'active':''}" data-panel="surat"><div class="formgrid">${field('Nama perusahaan','coverLetter.perusahaan',r.coverLetter.perusahaan)}${field('Posisi yang dilamar','coverLetter.posisi',r.coverLetter.posisi)}${field('Nama perekrut (opsional)','coverLetter.perekrut',r.coverLetter.perekrut)}<label class="field" for="f_coverLetter_tipe">Tipe pekerjaan<select id="f_coverLetter_tipe" name="coverLetter.tipe" data-bind="coverLetter.tipe"><option ${r.coverLetter.tipe==='Full-time'?'selected':''}>Full-time</option><option ${r.coverLetter.tipe==='Kontrak'?'selected':''}>Kontrak</option><option ${r.coverLetter.tipe==='Magang'?'selected':''}>Magang</option><option ${r.coverLetter.tipe==='Freelance'?'selected':''}>Freelance</option></select></label></div><button class="btn primary" id="generateLetter" type="button">Buat surat lamaran</button>${textarea('Hasil surat (bisa diedit)','coverLetter.text',r.coverLetter.text,12)}</div>
 </div></section>
-<section class="preview"><div class="toolbar"><strong>Preview dokumen</strong><select id="previewMode" class="input" style="width:auto" aria-label="Mode preview"><option value="cv" ${previewMode==='cv'?'selected':''}>CV</option><option value="letter" ${previewMode==='letter'?'selected':''}>Surat</option></select><span class="spacer"></span><select id="templateSelect" class="input" style="width:auto" aria-label="Template CV"><option value="harvard" ${r.template==='harvard'?'selected':''}>Harvard Classic (ATS)</option><option value="modern" ${r.template==='modern'?'selected':''}>Modern</option><option value="minimal" ${r.template==='minimal'?'selected':''}>Minimalis</option><option value="executive" ${r.template==='executive'?'selected':''}>Eksekutif</option></select><button class="btn" id="exportDocx">Export DOCX</button><button class="btn primary" id="exportPdf">Export PDF</button></div><div class="paper-wrap"><article class="paper ${r.template}" id="paper">${previewMode==='cv'?buildPaper(r):buildLetterPaper(r)}</article></div></section></div><div class="modal" id="modal"><div class="dialog" id="dialog"></div></div><div class="toast" id="toast"></div>`;
+<section class="preview"><div class="toolbar"><strong>Preview dokumen</strong><select id="previewMode" class="input" style="width:auto" aria-label="Mode preview"><option value="cv" ${previewMode==='cv'?'selected':''}>CV</option><option value="letter" ${previewMode==='letter'?'selected':''}>Surat</option></select><span class="spacer"></span>${SHOW_TEMPLATE_NAMES?`<select id="templateSelect" class="input" style="width:auto" aria-label="Template CV"><option value="harvard" ${r.template==='harvard'?'selected':''}>Harvard Classic (ATS)</option><option value="modern" ${r.template==='modern'?'selected':''}>Modern</option><option value="minimal" ${r.template==='minimal'?'selected':''}>Minimalis</option><option value="executive" ${r.template==='executive'?'selected':''}>Eksekutif</option></select>`:''}<button class="btn" id="exportDocx">Export DOCX</button><button class="btn primary" id="exportPdf">Export PDF</button></div><div class="paper-wrap"><article class="paper ${SHOW_TEMPLATE_NAMES?r.template:'harvard'}" id="paper">${previewMode==='cv'?buildPaper(r):buildLetterPaper(r)}</article></div></section></div><div class="modal" id="modal"><div class="dialog" id="dialog"></div></div><div class="toast" id="toast"></div>`;
   bind();
 }
 
@@ -181,7 +183,7 @@ function bindLanding(){
   $('#navApp').onclick=()=>{viewMode='app';render()};
   $('#heroStartBtn').onclick=()=>{viewMode='app';render()};
   $('#heroAtsBtn').onclick=()=>{viewMode='app';screen='ats';render()};
-  $('#heroPricingBtn').onclick=()=>{
+  if($('#heroPricingBtn'))$('#heroPricingBtn').onclick=()=>{
     const el=$('#pricingSection');
     if(el)el.scrollIntoView({behavior:'smooth'});
   };
@@ -340,7 +342,7 @@ function bind(){
   $('#resumeTitle').oninput=e=>{r.title=e.target.value;queueSave()};
   $('#exportDocx').onclick=()=>exportDocx(r);
   $('#exportPdf').onclick=()=>window.print();
-  $('#templateSelect').onchange=e=>{r.template=e.target.value;queueSave();render()};
+  if($('#templateSelect'))$('#templateSelect').onchange=e=>{r.template=e.target.value;queueSave();render()};
   $('#previewMode').onchange=e=>{previewMode=e.target.value;render()};
   $('#authBtn').onclick=()=>{
     if(store.user){
@@ -352,8 +354,8 @@ function bind(){
       showAuthModal();
     }
   };
-  $('#activateLicense').onclick=()=>showActivateModal();
-  $('#adminLicenses').onclick=()=>showAdminLicenses();
+  if($('#activateLicense'))$('#activateLicense').onclick=()=>showActivateModal();
+  if($('#adminLicenses'))$('#adminLicenses').onclick=()=>showAdminLicenses();
   $('#exportBackup').onclick=()=>downloadBackup();
   $('#importBackup').onchange=e=>importBackup(e.target.files[0]);
   $$('[data-bullet-helper]').forEach(b=>b.onclick=()=>showBulletHelper(b.dataset.bulletHelper));
